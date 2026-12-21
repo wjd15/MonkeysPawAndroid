@@ -47,30 +47,16 @@ jobs:
         with:
           gradle-version: '8.13'
 
-      - name: Normalize Android app resources
+      - name: Remove broken generated value resources
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p app/src/main/res/values
-          cat > app/src/main/res/values/strings.xml <<'EOF'
-          <resources>
-              <string name="app_name">Monkey's Paw</string>
-          </resources>
-          EOF
-          cat > app/src/main/res/values/styles.xml <<'EOF'
-          <resources>
-              <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
-                  <item name="android:fontFamily">sans</item>
-                  <item name="android:colorAccent">#F3BD69</item>
-                  <item name="android:statusBarColor">#171421</item>
-                  <item name="android:navigationBarColor">#171421</item>
-                  <item name="android:windowLightStatusBar">false</item>
-                  <item name="android:windowLightNavigationBar">false</item>
-                  <item name="android:windowBackground">#171421</item>
-                  <item name="android:windowActionModeOverlay">true</item>
-              </style>
-          </resources>
-          EOF
+          # The manifest already carries a literal app label. Use a platform theme
+          # so no app_name/string XML is required at all.
+          sed -i 's#@style/AppTheme#@android:style/Theme.Material.Light.NoActionBar#' app/src/main/AndroidManifest.xml
+          rm -rf app/src/main/res/values
+          test "$(grep -c 'android:label="Monkey' app/src/main/AndroidManifest.xml)" -eq 1
+          find app/src/main/res -type f -print
 
       - name: Build signed debug APK
         run: gradle --no-daemon clean assembleDebug
