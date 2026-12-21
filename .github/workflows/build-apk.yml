@@ -47,6 +47,31 @@ jobs:
         with:
           gradle-version: '8.13'
 
+      - name: Normalize Android app resources
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p app/src/main/res/values
+          cat > app/src/main/res/values/strings.xml <<'EOF'
+          <resources>
+              <string name="app_name">Monkey's Paw</string>
+          </resources>
+          EOF
+          cat > app/src/main/res/values/styles.xml <<'EOF'
+          <resources>
+              <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+                  <item name="android:fontFamily">sans</item>
+                  <item name="android:colorAccent">#F3BD69</item>
+                  <item name="android:statusBarColor">#171421</item>
+                  <item name="android:navigationBarColor">#171421</item>
+                  <item name="android:windowLightStatusBar">false</item>
+                  <item name="android:windowLightNavigationBar">false</item>
+                  <item name="android:windowBackground">#171421</item>
+                  <item name="android:windowActionModeOverlay">true</item>
+              </style>
+          </resources>
+          EOF
+
       - name: Build signed debug APK
         run: gradle --no-daemon clean assembleDebug
 
